@@ -298,6 +298,7 @@ h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance;l
 .rc-hr{border-top:1px dashed #B9AD9E;margin:12px 0}
 .rc-r{display:flex;justify-content:space-between;gap:12px}.rc-r span:last-child{white-space:nowrap;text-align:right}.rc-r.big{font-size:16px;font-weight:600;margin-top:4px}
 .rc-actions{display:flex;gap:10px}.rc-actions .btn{flex:1}
+.rc.qron .rc-paper{display:none}.rc-qr{background:#FFFDF7;color:#1B1714;border-radius:10px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.rc-qr b{font:600 18px/1.25 var(--display);margin-top:8px}.rc-qr span{font-size:14px;color:#5A5048;max-width:260px}.rc-qr .btn{margin-top:8px;color:#1B1714;border-color:#cfc5b8}.rc-qrbox{width:236px;height:236px;padding:8px;background:#fff;border-radius:10px;display:grid;place-items:center}.rc-qrbox img,.rc-qrbox canvas{width:220px!important;height:220px!important}
 @media print{html,body{height:auto;background:#fff}.rail,.main,.toast,.scrim,.rc-actions{display:none!important}.app{display:block;height:auto}.rcwrap{position:static;background:none;padding:0;display:block}.rc{width:72mm}.rc-paper{padding:0;border-radius:0;background:#fff}}
 input:disabled,button.chip:disabled{opacity:.6;cursor:not-allowed}
 .ftabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 12px 0}.ftabs .chip{display:inline-flex;align-items:center}
@@ -1024,8 +1025,10 @@ document.addEventListener('click',e=>{
   if(a==='selNone'){S.selU=[];return render()}
   if(a==='spPlus'||a==='spMinus'){l.split=Math.max((l.parts||0)+1,Math.min(12,(l.split||1)+(a==='spPlus'?1:-1)));return render()}
   if(a==='showBill'){S.rcpt={table:t.id};return render()}
-  if(a==='rcClose'){if(e.target!==el&&el.classList.contains('rcwrap'))return;S.rcpt=null;return render()}
+  if(a==='rcClose'){if(e.target!==el&&el.classList.contains('rcwrap'))return;S.rcpt=null;S.rcQR=null;return render()}
   if(a==='rcPrint'){window.print();return}
+  if(a==='rcQR'){rcShare();return}
+  if(a==='rcQRCopy'){const u=S.rcQR&&S.rcQR.url;if(u)(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Receipt link copied')).catch(()=>window.prompt('Copy this receipt link',u));return}
   if(a==='dishNoPhoto'){S.dPhoto=null;$('#dprev').innerHTML=art({cat:$('#dc').value,name:'\u0000'});return}
   if(a==='priceSave'){const pr=parseFloat($('#dp').value),m=MENU.find(x=>x.id===S.dEdit);if(!(pr>=0)){$('#dp').focus();return toast('Add a price')}if(m){m.price=Math.round(pr*100)/100;toast(m.name+' is now '+gbp2(m.price))}S.dEdit=null;return render()}
   if((a==='dishSave'||a==='dishDel'||a==='dishNoPhoto')&&S.role!=='admin')return;
@@ -1107,13 +1110,25 @@ function payPlan(tid){const l=lv(tid),sp=splitOf(tid);if(spModeOf(tid)!=='item')
 function splitOf(tid){const l=lv(tid),full=billCalc(tid).total,paid=l.paid||0,done=l.parts||0,n=Math.max(done+1,l.split||1),rem=Math.max(0,Math.round((full-paid)*100)/100),last=n-done<=1,amt=last?rem:Math.round(rem/(n-done)*100)/100;return{full,paid,done,n,rem,last,amt}}
 function receipt(){const r=S.rcpt,x=r.tx!=null&&S.tx.find(q=>q.id==r.tx),tid=x?x.table:r.table,t=tb(tid),lines=x?(x.lines||[]):billLines(tid),bcR=x?null:billCalc(tid),svc=x?(x.svc||0):bcR.rate,sub=lines.reduce((a,q)=>a+q.qty*q.price,0),dsc=r2(sub*(1-(x?(x.dfac!=null?x.dfac:1):bcR.f))),sv=r2((sub-dsc)*svc/100),total=r2(sub-dsc+sv),l=!x&&lv(tid),w=staff(x?x.waiter:l.waiter),at=x?x.at:now();
   const row=(a,b,c)=>`<div class="rc-r ${c||''}"><span>${a}</span><span>${b}</span></div>`;
-  return`<div class="rcwrap" data-a="rcClose"><div class="rc" role="dialog" aria-label="${x?'Receipt':'Bill'}"><div class="rc-paper"><h2>${esc(S.set.name)}</h2>${S.set.address?`<p>${esc(S.set.address)}</p>`:''}${S.set.phone?`<p>${esc(S.set.phone)}</p>`:''}
+  return`<div class="rcwrap" data-a="rcClose"><div class="rc${x&&S.rcQR&&S.rcQR.tx==x.id&&S.rcQR.url?' qron':''}" role="dialog" aria-label="${x?'Receipt':'Bill'}"><div class="rc-paper"><h2>${esc(S.set.name)}</h2>${S.set.address?`<p>${esc(S.set.address)}</p>`:''}${S.set.phone?`<p>${esc(S.set.phone)}</p>`:''}
 <div class="rc-hr"></div>${row(x?'Receipt #'+x.id:'Bill',new Date(at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+hhmm(at))}${row(t?'Table':'For',esc(t?t.name:(x&&x.label)||placeName(tid)))}${w.id?row('Served by',esc(w.name.split(' ')[0])):''}
 <div class="rc-hr"></div>${lines.length?lines.map(q=>row(q.qty+' × '+esc(q.name),gbp2(q.qty*q.price))).join(''):row('Items','not itemised')}
 <div class="rc-hr"></div>${lines.length?row('Subtotal',gbp2(sub))+(dsc?row('Discount'+(!x&&bcR.d&&bcR.d.k==='pct'?' '+bcR.d.v+'%':''),'−'+gbp2(dsc)):'')+(svc?row('Service '+svc+'%',gbp2(sv)):'')+row('Total',gbp2(total),'big'):''}
 ${x?row((x.refunded?'Refunded · ':'Paid · ')+esc(x.method)+(x.part?' · '+x.part:''),gbp2(x.total),lines.length?'':'big'):(l.paid?row('Paid so far',gbp2(l.paid))+row('Still to pay',gbp2(Math.max(0,total-l.paid)),'big'):'')+((l.split||1)>1?row('Split between '+l.split,gbp2(splitOf(tid).amt)+' each'):'')}
 <div class="rc-hr"></div><p>${x?'Thank you for dining with us':'Service is '+(svc?'included as shown':'not included')}</p><p style="font-size:11px;opacity:.7">Powered by Zema Production</p></div>
-<div class="rc-actions"><button class="btn pri" data-a="rcPrint">Print</button><button class="btn" data-a="rcClose">Close</button></div></div></div>`}
+${x&&S.rcQR&&S.rcQR.tx==x.id?rcQRPanel():''}
+<div class="rc-actions">${x&&LIVE?`<button class="btn pri" data-a="rcQR">${S.rcQR&&S.rcQR.tx==x.id?(S.rcQR.busy?'Making QR…':'Show receipt'):'Digital receipt'}</button>`:''}<button class="btn ${x&&LIVE?'':'pri'}" data-a="rcPrint">Print</button><button class="btn" data-a="rcClose">Close</button></div></div></div>`}
+/* paperless receipt: a QR code the guest scans to keep the receipt on their phone for 90 days */
+function rcQRPanel(){const q=S.rcQR;if(!q.url)return'';
+  return`<div class="rc-qr"><div class="rc-qrbox" data-qr="${esc(q.url)}" data-qs="220" aria-label="QR code for the digital receipt"></div><b>Scan with your phone camera</b><span>to save or share your receipt. The link works for 90 days.</span><button class="btn quiet" data-a="rcQRCopy">Copy link</button></div>`}
+async function rcShare(){const r=S.rcpt,x=r&&r.tx!=null&&S.tx.find(q=>q.id==r.tx);if(!x||!LIVE||!TOKEN)return;
+  if(S.rcQR&&S.rcQR.tx==x.id&&S.rcQR.url){S.rcQR=null;return render()}
+  S.rcQR={tx:x.id,busy:true};render();
+  const ask=()=>rpc('h_receipt_share',{p_token:TOKEN,p_tx:String(x.id)});
+  try{clearTimeout(pushT);await doPush();let res;try{res=await ask()}catch(e){if(!/NOTX/.test(e.code||''))throw e;await new Promise(ok=>setTimeout(ok,1500));await doPush();res=await ask()}
+    S.rcQR={tx:x.id,url:appUrl()+'?rc='+res.id};netOk()}
+  catch(e){S.rcQR=null;netFail(e);toast(/NOTX/.test(e.code||'')?'The payment is still saving. Try again in a moment.':'No connection. Try again.')}
+  if(S.rcpt)render()}
 function startOrder(tid){S.orderFor=tid;S.sel=null;S.draft=[];S.cat='Starters';S.page='order';render();const v=$('#view');if(v)v.scrollTop=0}
 /* a table's state follows its tickets: food on the way is "waiting", everything served is "occupied" */
 function syncTable(tid){if(isTab(tid)||tid==='counter')return;const l=lv(tid),os=openOrders(tid);if(!os.length||l.status==='bill')return;l.status=os.some(o=>o.status!=='served')?'waiting':'occupied'}
@@ -1280,6 +1295,7 @@ function liveOut(){if(S.role==='admin')return adminBack();const t=TOKEN;TOKEN=nu
 function boot(){try{appMeta()}catch(_){}const q=new URLSearchParams(location.search);S.lang=lsGet('zh-lang')||'en';S.v3=lsGet('zh-3d')==='1';S.fz=+lsGet('zh-fz')||(innerWidth<760?2:1);S.goAfter=(q.get('go')||'').replace(/[^a-z]/g,'')||null;
   if(!SB_URL){seed();return render()}
   loadPromo();
+  {const rc=(q.get('rc')||'').match(/^[A-Za-z0-9_-]{16,48}$/);if(rc)return receiptStart(rc[0])}
   {const mc=((q.get('m')||'').match(/[0-9a-f]{24}/)||[])[0];if(mc)return menuStart(mc)}
   if(q.has('admin'))return adminStart();
   {const ln=ownerFromLink();if(ln==='recovery'){S.page='ownerReset';return draw()}if(ln||q.has('owner'))return ownerStart()}
@@ -1715,12 +1731,45 @@ Object.assign(GACT,{
   async pushTest(){if(!PSUB)return;try{const r=await rpc('h_push_test',{p_token:TOKEN,p_endpoint:PSUB.endpoint});toast(r&&r.ready?'Test sent. It should arrive in a few seconds.':'Notifications are not switched on at Zema Hospitality yet.')}catch(e){toast(errMsg(e))}},
   pkTog(d,el){let k=pKinds().filter(x=>x!==d.k);if(el.checked)k.push(d.k);lsSet('zh-pk-'+CODE+'-'+S.role,JSON.stringify(k));if(PSUB&&TOKEN)rpc('h_push_sub',{p_token:TOKEN,p_sub:PSUB.toJSON(),p_url:devUrl(),p_kinds:k}).then(()=>toast('Saved')).catch(netFail)}});
 
+/* ---------- the guest's own receipt page, opened from the QR code ---------- */
+async function receiptStart(id){
+  const T=(typeof THEMES!=='undefined'&&THEMES.habesha)||null,shell=(inner,th)=>{const t=(th&&THEMES[th])||T,v=t?t.v:{};
+    document.title='Your receipt';document.body.className='';
+    document.body.innerHTML=`<style>
+html,body{margin:0;min-height:100%;background:${v['gm-base']||'#0B0A09'}}
+.zr{min-height:100vh;background:${v['gm-bg']||'#0B0A09'};color:${v['gm-ink']||'#F3EAD9'};font:15px/1.5 ${v['gm-serif']||'Georgia,serif'};display:flex;justify-content:center;padding:28px 16px 40px;box-sizing:border-box}
+.zr-in{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
+.zr-paper{background:#FFFDF7;color:#1B1714;border-radius:14px;padding:26px 22px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:0 18px 50px ${v['gm-shadow']||'rgba(0,0,0,.5)'};border-top:6px solid ${v.gold||'#D9BA78'}}
+.zr-paper h1{font:600 24px/1.2 ${v['gm-serif']||'Georgia,serif'};text-align:center;margin:0 0 4px}.zr-paper p{text-align:center;margin:0;color:#5A5048}
+.zr-hr{border-top:1px dashed #B9AD9E;margin:14px 0}.zr-r{display:flex;justify-content:space-between;gap:12px}.zr-r span:last-child{white-space:nowrap;text-align:right}.zr-r.big{font-size:18px;font-weight:700;margin-top:4px}
+.zr-btns{display:flex;gap:10px}.zr-btns button{flex:1;min-height:52px;border-radius:12px;border:1px solid ${v.gold||'#D9BA78'};font:600 16px/1 system-ui,sans-serif;cursor:pointer;background:transparent;color:${v['gm-ink']||'#F3EAD9'}}
+.zr-btns button.pri{background:${v.gold||'#D9BA78'};color:${v['gm-on']||'#1A1408'}}
+.zr-note{text-align:center;font-size:13px;color:${v['gm-mute']||'#BFB29B'}}.zr-pw{text-align:center;font-size:12px;letter-spacing:.06em;color:${v['gm-mute']||'#BFB29B'}}.zr-pw a{color:inherit}
+@media print{html,body,.zr{background:#fff!important}.zr{padding:0}.zr-btns,.zr-note{display:none}.zr-paper{box-shadow:none;border-top:0;padding:0}.zr-pw{color:#555}}
+</style><div class="zr"><div class="zr-in">${inner}<div class="zr-pw">Powered by <a href="https://zemaproduction.com" target="_blank" rel="noopener">Zema Production</a></div></div></div>`};
+  shell('<p class="zr-note" style="margin-top:30vh">Opening your receipt…</p>');
+  let d;try{d=await rpc('h_receipt_get',{p_id:id})}catch(e){
+    return shell(/GONE/.test(e.code||'')?'<div class="zr-paper"><h1>Receipt not available</h1><p>This receipt link has expired or is not valid. Receipt links work for 90 days. Please ask the restaurant if you need a copy.</p></div>':'<div class="zr-paper"><h1>No connection</h1><p>Please check your internet and open the link again.</p></div>')}
+  const m=n=>'£'+(Math.round((+n||0)*100)/100).toFixed(2),r=(a,b,c)=>`<div class="zr-r ${c||''}"><span>${a}</span><span>${b}</span></div>`,
+    lines=Array.isArray(d.lines)?d.lines:[],sub=lines.reduce((a,q)=>a+(+q.qty||0)*(+q.price||0),0),df=d.dfac!=null?+d.dfac:1,dsc=Math.round(sub*(1-df)*100)/100,svc=+d.svc||0,sv=Math.round((sub-dsc)*svc)/100,total=Math.round((sub-dsc+sv)*100)/100,
+    at=new Date(+d.at||Date.now()),when=at.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+at.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),
+    until=d.until?new Date(d.until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+  shell(`<div class="zr-paper"><h1>${esc(d.name||'Receipt')}</h1>${d.address?`<p>${esc(d.address)}</p>`:''}${d.phone?`<p>${esc(d.phone)}</p>`:''}
+<div class="zr-hr"></div>${r('Receipt #'+esc(String(d.no||'')),when)}${d.table?r('Table',esc(d.table)):''}${d.waiter?r('Served by',esc(d.waiter)):''}
+<div class="zr-hr"></div>${lines.length?lines.map(q=>r((+q.qty||0)+' × '+esc(q.name||''),m((+q.qty||0)*(+q.price||0)))).join(''):r('Items','not itemised')}
+<div class="zr-hr"></div>${lines.length?r('Subtotal',m(sub))+(dsc?r('Discount','−'+m(dsc)):'')+(svc?r('Service '+svc+'%',m(sv)):'')+r('Total',m(total),'big'):''}
+${r((d.refunded?'Refunded · ':'Paid · ')+esc(d.method||'')+(d.part?' · '+esc(d.part):''),m(d.total),lines.length?'':'big')}
+<div class="zr-hr"></div><p>Thank you for dining with us</p></div>
+<div class="zr-btns"><button class="pri" id="zrSave">Save as PDF</button><button id="zrShare">${navigator.share?'Share':'Copy link'}</button></div>
+${until?`<div class="zr-note">This receipt link works until ${until}.</div>`:''}`,d.theme);
+  document.getElementById('zrSave').onclick=()=>window.print();
+  document.getElementById('zrShare').onclick=()=>{const u=location.href;if(navigator.share)navigator.share({title:'Receipt · '+(d.name||''),url:u}).catch(()=>{});else(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>alert('Link copied')).catch(()=>window.prompt('Copy this link',u))}}
 /* ---------- guest menu link and QR code, for any restaurant ---------- */
 async function qrPrint(u,name){try{await loadQR();const d=document.createElement('div');new QRCode(d,{text:u,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});await new Promise(r=>setTimeout(r,150));
     const im=d.querySelector('canvas')?d.querySelector('canvas').toDataURL('image/png'):d.querySelector('img').src,w=window.open('','_blank');
     if(!w)return toast('Allow pop-ups to print the QR code');w.document.write(`<!doctype html><title>${esc(name)} menu</title><body style="margin:0;font-family:Georgia,serif;text-align:center;padding:40px"><h1 style="font-weight:500">${esc(name)}</h1><p>Scan to see our menu</p><img src="${im}" style="width:300px;height:300px"><p style="font-size:12px;color:#555">${esc(u)}</p><p style="font-size:11px;color:#888;letter-spacing:.06em">Powered by Zema Production</p><script>setTimeout(()=>print(),300)<\/script></body>`);w.document.close()}catch(e){toast('Could not make the QR code. Check the internet connection.')}}
 function copyText(u,what){(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast(what+' copied')).catch(()=>window.prompt('Copy this '+what.toLowerCase(),u))}
-function drawQRs(){document.querySelectorAll('[data-qr]:not([data-done])').forEach(el=>{el.dataset.done='1';loadQR().then(()=>{el.innerHTML='';new QRCode(el,{text:el.dataset.qr,width:132,height:132,correctLevel:QRCode.CorrectLevel.M,colorDark:'#111',colorLight:'#fff'})}).catch(()=>{el.textContent='QR code needs the internet'})})}
+function drawQRs(){document.querySelectorAll('[data-qr]:not([data-done])').forEach(el=>{el.dataset.done='1';loadQR().then(()=>{el.innerHTML='';new QRCode(el,{text:el.dataset.qr,width:+el.dataset.qs||132,height:+el.dataset.qs||132,correctLevel:QRCode.CorrectLevel.M,colorDark:'#111',colorLight:'#fff'})}).catch(()=>{el.textContent='QR code needs the internet'})})}
 Object.assign(GACT,{aGm(d){copyText(appUrl()+'?m='+d.c,'Guest menu link')},aQR(d){qrPrint(appUrl()+'?m='+d.c,d.n||'Our menu')}});
 
 /* ---------- Zema Hospitality admin: what is happening right now (counts only, never sales) ---------- */

@@ -1,0 +1,19 @@
+name: Keep Zema Hospitality awake
+
+on:
+  schedule:
+    - cron: '43 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the database a small question
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            -X POST "https://ciaiadyarwumtkjwuddv.supabase.co/rest/v1/rpc/h_admin_state" \
+            -H "apikey: sb_publishable_5Znf_3VzbHiy_ojoMREBAw_RbEvbzJ9" \
+            -H "Authorization: Bearer sb_publishable_5Znf_3VzbHiy_ojoMREBAw_RbEvbzJ9" \
+            -H "Content-Type: application/json" \
+            -d '{}'

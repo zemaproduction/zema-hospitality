@@ -1738,6 +1738,10 @@ const pinIn=(id,lab)=>`<div class="fld"><label class="eyebrow" for="${id}">${lab
 GATES.join=()=>{const j=S.jn||{};
   if(j.err)return gate(`<div><h2 style="font-size:28px">This link has expired</h2><p class="muted" style="margin:6px 0 0">Welcome links work once, for 7 days. Ask Zema Hospitality to send you a new one.</p></div>`);
   if(!j.info)return gate(`<p class="muted">Opening your welcome link…</p>`);
+  if(j.info.used&&!j.done)return gate(`<div><h2 style="font-size:28px">You’ve already set up your PIN, ${esc(j.info.name)}</h2><p class="muted" style="margin:6px 0 0">This welcome link has been used, so you don’t need it any more. Open ${esc(j.info.restaurant)}, tap your name and enter the PIN you chose.</p></div>
+<div class="note"><b>Add it to your home screen</b><br>Open the button below in <b>Safari</b>, then tap <b>Share</b> and <b>Add to Home Screen</b>.</div>
+<a class="btn pri big" href="?r=${esc(j.info.code)}" style="text-decoration:none;display:flex;justify-content:center">Open ${esc(j.info.restaurant)}</a>
+<p class="muted" style="margin:0;font-size:14px">Forgot your PIN? Ask Zema Hospitality for a new welcome link.</p>`);
   if(j.done)return gate(`<div><h2 style="font-size:28px">You’re all set, ${esc(j.info.name)}</h2><p class="muted" style="margin:6px 0 0">${esc(j.info.restaurant)} is ready. Next time, open the app, tap your name and enter your PIN.</p></div>
 <div class="note"><b>Add it to your home screen</b><br>iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.<br>Android: tap the <b>⋮</b> menu, then <b>Add to Home screen</b>.</div>
 <button class="btn pri big" data-a="jnOpen">Open ${esc(j.info.restaurant)}</button>`);

@@ -547,6 +547,23 @@ button,.chip,.btn{touch-action:manipulation;-webkit-user-select:none;user-select
 .sumdoc .ct>div>span:first-child{color:#6E6860}
 .sumdoc .ct .hd{font-size:12px;color:#6E6860;font-weight:600}
 @media(max-width:700px){.sumdoc .cmp{padding:0 16px 14px}.sumdoc .ct>div{font-size:13px;gap:6px}}
+.adm{padding-top:18px}.adm .adm-in{width:min(860px,100%);margin:0 0 auto;gap:16px}
+.adm-top{display:flex;align-items:center;gap:10px}
+.adm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.adm-kpis>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.adm-kpis span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.adm-kpis b{font:600 24px var(--display,var(--body));font-variant-numeric:tabular-nums}.adm-kpis small{font-size:14px;color:var(--mute);font-weight:500}
+.adm-kpis .late b{color:var(--s-bill)}
+.adm-tabs{display:flex;width:100%}.adm-tabs button{flex:1}
+.adm-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.adm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.acard{display:flex;flex-direction:column;gap:10px}.acard.just{border-color:var(--accent)}
+.ac-h{display:flex;align-items:center;gap:12px}.ac-h .grow{display:flex;flex-direction:column;flex:1}
+.ac-m{font-size:13px;color:var(--mute)}
+.ac-a,.ac-more,.ac-f{display:flex;gap:8px;flex-wrap:wrap}
+.ac-more{padding-top:10px;border-top:1px solid var(--line2)}
+@media(max-width:600px){.ac-a .btn{flex:1 1 auto}.ac-h .pill{display:none}.ac-h .pill:first-of-type{display:inline-flex}}
+.adm-ttl{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}.adm-ttl i{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink,#111);display:grid;place-items:center;font:700 18px var(--display,var(--body));font-style:normal;flex:none}.adm-ttl b{display:block;font-size:16px}.adm-ttl small{color:var(--mute);font-size:12px}
+@media(max-width:600px){.adm-kpis{grid-template-columns:repeat(3,1fr);gap:8px}.adm-kpis>div{padding:10px}.adm-kpis span{font-size:10px}.adm-kpis b{font-size:18px}.adm-kpis small{font-size:12px}.adm-top .btn{padding:0 10px;min-height:36px;font-size:14px}.adm-ttl b{font-size:15px;white-space:nowrap}.adm-tabs button{padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -978,7 +995,13 @@ const PLAN={staff:['Staff','Add managers, waiters, kitchen staff and cashiers. E
 function soonPage(){const p=PLAN[S.page];return`<section class="panel"><div class="eyebrow">Next phase</div><h2 style="font-size:26px;margin:6px 0 8px">${p[0]}</h2><p class="muted" style="max-width:60ch;margin:0 0 18px">${p[1]}</p><div class="soonlist">${p[2].map(([a,b])=>`<div><b>${a}</b><span class="muted">${b}</span></div>`).join('')}</div></section>`}
 
 /* ---------- sign-in ---------- */
-function signIn(){
+function keyPad(){const sh=S.kShared;return`<div class="signin"><div class="si-card"><div class="brand" style="padding:0"><i>Z</i><div><b>${esc(S.lobbyName||S.set.name||'')}</b><small>Zema Hospitality</small></div></div>
+${sh?`<div><h2 style="font-size:24px">Which one are you?</h2><p class="muted" style="margin:6px 0 0">More than one person uses this PIN. Ask your manager to give everyone their own.</p></div><div class="people">${sh.map(x=>`<button class="person" data-a="kWho" data-id="${x.id}"><span class="ava">${ini(x.name)}</span><span><b class="ell">${esc(x.name.replace(/^Chef /,''))}</b><small>${esc(x.role)}</small></span></button>`).join('')}</div><button class="btn quiet" data-a="kBack">Back</button>`
+:`<div style="text-align:center"><span class="ava" style="width:60px;height:60px;font-size:19px;margin:0 auto 12px">${ini(S.lobbyName||S.set.name||'Z')}</span><div class="eyebrow" style="margin-bottom:6px">${esc(S.lobbyName||S.set.name||'')}</div><h2 style="font-size:26px">Enter your PIN</h2></div>
+<div class="dots" aria-label="${S.pin.length} of 4 digits entered">${[0,1,2,3].map(i=>`<i class="${i<S.pin.length?'on':''}"></i>`).join('')}</div>
+<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pin="${n}">${n}</button>`).join('')}<span></span><button data-pin="0">0</button><button data-pin="x" aria-label="Delete">⌫</button></div>
+<p class="dim" style="text-align:center;margin:0;font-size:13px;min-height:18px">${esc(S.pinMsg||'')}</p>`}</div></div>`}
+function signIn(){if(LIVE&&keyFor(CODE)&&!S.pick)return keyPad();
   const groups=[['Owner',['Owner']],['Managers',['Manager']],['Waiters',['Waiter']],['Kitchen',['Head chef','Line cook']],['Cashier',['Cashier']],['Zema Hospitality · admin',['Admin']]],u=S.pick&&staff(S.pick);
   return`<div class="signin"><div class="si-card"><div class="brand" style="padding:0"><i>Z</i><div><b>${esc(S.set.name)}</b><small>Zema Hospitality</small></div></div>
 ${u?`<div style="text-align:center"><span class="ava" style="width:64px;height:64px;font-size:20px;margin:0 auto 12px">${ini(u.name)}</span><h2 style="font-size:24px">${esc(u.name.replace(/^Chef /,''))}</h2><span class="muted">${u.role} · enter your PIN</span></div>
@@ -1050,7 +1073,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-go],[data-who],[data-pin],[data-range],[data-rr],[data-pm],[data-shift],[data-refund],[data-method],[data-a],[data-open],[data-cat],[data-dish],[data-bump],[data-avail],[data-hold],[data-sedit],[data-dedit],[data-resrm],[data-rc],[data-aopen],[data-alink],[data-apin],[data-awel],[data-floor],[data-col],[data-aemail],[data-oopen],[data-adel],[data-apay],[data-abill],[data-u],[data-olink]');if(!el)return;const d=el.dataset;
   if(d.go)return go(d.go);
   if(d.who){S.pick=d.who;S.pin='';return render()}
-  if(d.pin!=null){if(d.pin==='x')S.pin=S.pin.slice(0,-1);else if(S.pin.length<4)S.pin+=d.pin;if(S.pin.length===4){if(LIVE){liveSignin();return draw()}const u=staff(S.pick);S.user=u.id;S.role=ROLEKEY[u.role];if(S.role==='waiter')ME=u.id;S.pick=null;S.pin='';toast('Signed in as '+u.name.replace(/^Chef /,''));return go(navOf()[0][0])}return render()}
+  if(d.pin!=null){if(d.pin==='x')S.pin=S.pin.slice(0,-1);else if(S.pin.length<4)S.pin+=d.pin;if(S.pin.length===4){if(LIVE){if(!S.pick&&keyFor(CODE))keySignin();else liveSignin();return draw()}const u=staff(S.pick);S.user=u.id;S.role=ROLEKEY[u.role];if(S.role==='waiter')ME=u.id;S.pick=null;S.pin='';toast('Signed in as '+u.name.replace(/^Chef /,''));return go(navOf()[0][0])}return render()}
   if(d.rr){S.rr=d.rr;return render()}
   if(d.pm){S.payM=d.pm;return render()}
   if(d.shift){const u=staff(d.shift);if(LIVE)rpc('h_staff_update',{p_token:TOKEN,p_id:u.id,p_patch:{on:!u.on}}).then(setStaff).catch(netFail);u.on=!u.on;toast(u.name+(u.on?' is on shift':' is off shift'));return render()}
@@ -1103,6 +1126,7 @@ document.addEventListener('click',e=>{
   if(a==='pinSave'){const pn=$('#spin').value,u=staff(S.sEdit);if(!/^\d{4}$/.test(pn)){$('#spin').focus();return toast('PINs are 4 digits')}
     if(LIVE){rpc('h_staff_update',{p_token:TOKEN,p_id:u.id,p_patch:{pin:pn}}).then(()=>{toast('New PIN saved for '+u.name)}).catch(e=>toast(errMsg(e)))}else toast('New PIN saved for '+u.name);S.sEdit=null;return render()}
   if(a==='staffRm'){const u=staff(S.sEdit);if(LIVE){rpc('h_staff_update',{p_token:TOKEN,p_id:u.id,p_patch:{remove:true}}).then(x=>{setStaff(x);toast(u.name+' removed');draw()}).catch(e=>toast(errMsg(e)))}else{STAFF.splice(STAFF.indexOf(u),1);toast(u.name+' removed')}S.sEdit=null;return render()}
+  if(a==='waLink'){const k=keyFor(CODE);if(k)waOpen('',waMsg('',S.set.name||S.lobbyName||'your restaurant',keyLink(k)));return}
   if(a==='copyLink'){const u=deviceLink();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied')).catch(()=>toast('Press and hold the link to copy it'));return}
   if(a==='switch'){if(LIVE)return liveOut();S.page='signin';S.pick=null;S.pin='';S.sel=null;S.mod=null;S.edit=false;return render()}
   if(a==='signBack'){if(S.pick){S.pick=null;S.pin='';S.pinMsg='';return render()}if(LIVE&&!TOKEN)return;return go(navOf()[0][0])}
@@ -1210,7 +1234,7 @@ const sortK=o=>Array.isArray(o)?o.map(sortK):o&&typeof o==='object'?Object.keys(
 const LIVE0=J({status:'available',guests:0,waiter:null,seated:null,note:''});
 async function rpc(fn,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   const j=await r.json().catch(()=>null);if(!r.ok){const e=new Error((j&&j.message)||'ERR');e.code=(j&&j.message)||'ERR';throw e}return j}
-const errMsg=e=>(e&&/schema cache|Could not find the function|does not exist/i.test(String(e.code||e.message)))?'The database needs updating. Run the latest database script from the setup page.':({IMAGE:'That picture is too large. Try a smaller one.',EMAIL:'That email does not look right',DENIED:'You are not allowed to do that',PIN:'PINs are 4 digits',NAME:'Add a name first',BUSY:'Too many at once. Try again later.'}[e&&e.code]||'No connection. Try again.');
+const errMsg=e=>(e&&/schema cache|Could not find the function|does not exist/i.test(String(e.code||e.message)))?'The database needs updating. Run the latest database script from the setup page.':({IMAGE:'That picture is too large. Try a smaller one.',EMAIL:'That email does not look right',DENIED:'You are not allowed to do that',PIN:'PINs are 4 digits',PINUSED:'Someone else already uses that PIN. Choose a different one.',NAME:'Add a name first',BUSY:'Too many at once. Try again later.'}[e&&e.code]||'No connection. Try again.');
 let DIRTY=0;document.addEventListener('input',()=>{DIRTY=Date.now()});
 const safe=()=>{const a=document.activeElement;return!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!S.edit&&Date.now()-DIRTY>120000&&!GATES[S.page]};
 let QUIET=0;function softRender(){if(safe()){QUIET=1;try{draw()}finally{QUIET=0}}}
@@ -1307,8 +1331,15 @@ function reportsLive(){
 /* ---- small forms ---- */
 function resForm(){if(!(S.role==='owner'||S.role==='manager'||S.role==='waiter'))return'';const IN='min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);padding:0 12px;font:500 15px var(--body);width:100%';
   return`<section class="panel"><header><h2>Add a booking</h2></header><div class="rform"><div class="fld"><label class="eyebrow" for="rt">Time</label><input id="rt" type="time" value="19:00"></div><div class="fld"><label class="eyebrow" for="rg">Guests</label><input id="rg" type="number" inputmode="numeric" min="1" max="40" value="2"></div><div class="fld wide"><label class="eyebrow" for="rn">Name</label><input id="rn" maxlength="60" placeholder="Guest name"></div><div class="fld wide"><label class="eyebrow" for="rtb">Table</label><select id="rtb" style="${IN}">${S.tables.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} · ${t.seats} seats</option>`).join('')}</select></div><div class="fld wide"><label class="eyebrow" for="rno">Note</label><input id="rno" maxlength="100" placeholder="Allergy, occasion"></div></div><button class="btn pri" data-a="resAdd" style="margin-top:14px">Add booking</button></section>`}
-const deviceLink=()=>location.origin+location.pathname+'?r='+CODE;
-function linkPanel(){return`<section class="panel"><header><h2>Staff app link</h2><button class="btn quiet" data-a="copyLink">Copy</button></header><p class="mono" style="margin:0;word-break:break-all;font-size:13px;user-select:all">${esc(deviceLink())}</p><p class="muted" style="margin:10px 0 0;font-size:14px">Open this link once on every till, tablet and phone used in the restaurant, then add it to the Home Screen. Keep it private: it shows who works here, and each person still needs their own PIN.</p></section>`}
+/* each restaurant has one private link (?k=…): open it, type your PIN, you're in. The PIN says who you are. */
+let KEY=null;try{const o=JSON.parse(lsGet('zh-key')||'null');if(o&&o.k)KEY=o}catch(_){}
+const keyFor=c=>KEY&&KEY.c===c?KEY.k:null,keySave=(k,c)=>{KEY={k,c};lsSet('zh-key',JSON.stringify(KEY))};
+const keyLink=k=>appUrl()+'?k='+k;
+const deviceLink=()=>keyFor(CODE)?keyLink(keyFor(CODE)):location.origin+location.pathname+'?r='+CODE;
+const waNum=s=>{let d=String(s||'').replace(/[^0-9+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='44'+d.slice(1);return d.replace(/\D/g,'')};
+const waMsg=(who,rest,link)=>`Hello${who?' '+who.split(' ')[0]:''},\n\nHere is the private Zema Hospitality link for ${rest}:\n${link}\n\nOpen it on your phone, tablet or till and enter your 4-digit PIN. Tip: add it to your Home Screen so it opens like an app.\n\nPlease keep this link private.`;
+const waOpen=(num,text)=>window.open('https://wa.me/'+(waNum(num)||'')+'?text='+encodeURIComponent(text),'_blank','noopener');
+function linkPanel(){return`<section class="panel"><header><h2>Your restaurant's private link</h2></header><p class="mono" style="margin:0;word-break:break-all;font-size:13px;user-select:all">${esc(deviceLink())}</p><p class="muted" style="margin:10px 0 0;font-size:14px">Send this link to your team. They open it once, add it to the Home Screen, and sign in with their own 4-digit PIN. Each person needs a different PIN. Keep the link private.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${keyFor(CODE)?'<button class="btn pri" data-a="waLink">Send on WhatsApp</button>':''}<button class="btn" data-a="copyLink">Copy link</button></div></section>`}
 
 /* ---- opening screens ---- */
 let PROMO=(()=>{try{return JSON.parse(localStorage.getItem('zh-promo')||'{}')||{}}catch(_){return{}}})();
@@ -1316,12 +1347,10 @@ const zpH=()=>PROMO.url?`<p class="zp"><a href="${esc(PROMO.url)}" target="_blan
 function loadPromo(){if(!SB_URL)return;rpc('h_promo').then(p=>{p=p||{};if(JSON.stringify(p)===JSON.stringify(PROMO))return;PROMO=p;try{localStorage.setItem('zh-promo',JSON.stringify(p))}catch(_){}if(GATES[S.page]||S.page==='signin')draw();else softRender()}).catch(()=>{})}
 const gate=inner=>`<div class="signin"><div class="si-card"><div class="brand" style="padding:0"><i>Z</i><div><b>Zema Hospitality</b><small>Restaurant management</small></div></div>${inner}</div></div>`;
 const GATES={
-  welcome:()=>gate(`<div><h2 style="font-size:28px">Welcome to Zema Hospitality</h2><p class="muted" style="margin:6px 0 0">${esc(S.gMsg||'Restaurant owners: sign in with your email.')}</p></div>
-<div class="fld"><label class="eyebrow" for="oe">Email</label><input id="oe" type="email" autocomplete="email" maxlength="120"></div>
-<div class="fld"><label class="eyebrow" for="op">Password</label><input id="op" type="password" autocomplete="current-password" maxlength="120"></div>
-<button class="btn pri big" data-a="oLogin">${S.busy?'Signing in…':'Sign in'}</button>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn quiet" data-a="oNew" style="flex:1">First time? Set your password</button><button class="btn quiet" data-a="oForgot" style="flex:1">Forgot password</button></div>
-<details class="wstaff"><summary>Staff: open your restaurant</summary><p class="muted" style="margin:10px 0">Use the device link your manager gave you, or paste it here.</p><input id="gcode" placeholder="https://…?r=…" autocomplete="off" aria-label="Device link"><button class="btn big" data-a="gOpen" style="margin-top:10px;width:100%">Open restaurant</button></details>`),
+  welcome:()=>gate(`<div><h2 style="font-size:28px">Zema Hospitality</h2><p class="muted" style="margin:6px 0 0">${esc(S.gMsg||'Open the private link your restaurant was sent on WhatsApp, then enter your PIN.')}</p></div>
+<div class="fld"><label class="eyebrow" for="gcode">Or paste the link here</label><input id="gcode" placeholder="https://hospitality.zemaproduction.com/?k=…" autocomplete="off"></div>
+<button class="btn pri big" data-a="gOpen">Open my restaurant</button>
+<button class="btn quiet" data-a="oIn">Owner email sign-in</button>`),
   create:()=>gate(`<div><h2 style="font-size:28px">Create your restaurant</h2><p class="muted" style="margin:6px 0 0">You become the owner. You can add your team afterwards.</p></div>
 <div class="fld"><label class="eyebrow" for="cn">Restaurant name</label><input id="cn" maxlength="80" placeholder="e.g. Zema Kitchen"></div>
 <div class="fld"><label class="eyebrow" for="co">Your name</label><input id="co" maxlength="60" placeholder="First and last name"></div>
@@ -1332,8 +1361,8 @@ const GATES={
 const GACT={
   gCreate(){S.page='create';draw()},gBack(){S.page='welcome';S.gMsg='';draw()},
   gDemo(){LIVE=false;S.page='dashboard';seed();render()},
-  gOpen(){const m=($('#gcode').value||'').match(/[0-9a-f]{24}/);if(!m){$('#gcode').focus();return toast('Paste the full device link')}startLive(m[0])},
-  gRetry(){startLive(CODE)},gForget(){lsDel('zh-code');lsDel('zh-tok');CODE=null;LIVE=false;S.gMsg='';S.gRetry=false;history.replaceState(null,'',location.pathname);S.page='welcome';draw()},
+  gOpen(){const v=$('#gcode').value||'',kk=v.match(/[?&]k=([0-9a-f]{32})/);if(kk)return keyStart(kk[1]);const m=v.match(/[0-9a-f]{24}/);if(!m){$('#gcode').focus();return toast('Paste the full device link')}startLive(m[0])},
+  gRetry(){if(S.kRetry){const k=S.kRetry;S.kRetry=null;return keyStart(k)}startLive(CODE)},gForget(){lsDel('zh-code');lsDel('zh-tok');lsDel('zh-key');KEY=null;CODE=null;LIVE=false;S.gMsg='';S.gRetry=false;history.replaceState(null,'',location.pathname);S.page='welcome';draw()},
   async gMake(){if(S.busy)return;const nm=$('#cn').value.trim(),ow=$('#co').value.trim(),pn=$('#cp').value,dm=$('#cd').checked;
     if(nm.length<2){$('#cn').focus();return toast('Add the restaurant name')}if(ow.length<2){$('#co').focus();return toast('Add your name')}if(!/^\d{4}$/.test(pn)){$('#cp').focus();return toast('Choose a 4-digit PIN')}
     S.busy=true;try{const r=await rpc('h_create',{p_name:nm,p_owner:ow,p_pin:pn});CODE=r.code;LIVE=true;lsSet('zh-code',CODE);if(dm)lsSet('zh-demo',CODE);history.replaceState(null,'','?r='+CODE);S.lobbyName=nm;
@@ -1345,7 +1374,25 @@ async function startLive(code){CODE=code;LIVE=true;lsSet('zh-code',code);STAFF.l
     if(st&&st.c===CODE&&st.t){TOKEN=st.t;try{await enter(st.u);return render()}catch(e){TOKEN=null;lsDel('zh-tok')}}
     S.pick=null;S.pin='';S.pinMsg='';S.page='signin';draw()}
   catch(e){if(e.code==='NOCODE'){lsDel('zh-code');CODE=null;LIVE=false;STAFF.push(...DEMO_STAFF.map(x=>({...x})));S.gMsg='That link was not recognised. Check it and try again.';S.page='welcome'}else{S.gMsg='Could not reach the restaurant. Check the internet connection.';S.gRetry=true;S.page='loading'}draw()}}
+async function keyStart(k){LIVE=true;STAFF.length=0;staffJ='';S.gMsg='';S.gRetry=false;S.kShared=null;S.page='loading';S.gMsg='Opening your restaurant…';draw();
+  try{const r=await rpc('h_key_lobby',{p_key:k});CODE=r.code;lsSet('zh-code',CODE);keySave(k,CODE);S.lobbyName=r.name;S.set.name=S.set.name||r.name;history.replaceState(null,'','?k='+k);try{appMeta()}catch(_){}
+    if(r.paused)return showPaused(r.name,r.contact);resetData();
+    let st=null;try{st=JSON.parse(lsGet('zh-tok')||'null')}catch(_){}
+    if(st&&st.c===CODE&&st.t){TOKEN=st.t;try{await enter(st.u);return render()}catch(e){TOKEN=null;lsDel('zh-tok')}}
+    S.pick=null;S.pin='';S.pinMsg='';S.page='signin';draw()}
+  catch(e){if(e.code==='NOKEY'){lsDel('zh-key');KEY=null;LIVE=false;S.gMsg='That link is no longer active. Ask Zema Hospitality for a new one.';S.page='welcome'}else{S.gMsg='Could not reach the restaurant. Check the internet connection.';S.gRetry=true;S.kRetry=k;S.page='loading'}draw()}}
+async function keySignin(){const pin=S.pin;S.pinMsg='Checking…';
+  try{const r=await rpc('h_key_signin',{p_key:keyFor(CODE),p_pin:pin});
+    if(r.error==='PAUSED'){S.pin='';return showPaused()}
+    if(r.error==='SHARED'){S.kShared=r.people;S.kPin=pin;S.pin='';S.pinMsg='';return draw()}
+    S.pin='';if(r.error){S.pinMsg=r.error==='LOCKED'?'Too many wrong tries. Wait 5 minutes.':'Wrong PIN. Try again.';return draw()}
+    S.pinMsg='';TOKEN=r.token;lsSet('zh-tok',JSON.stringify({c:CODE,t:TOKEN,u:r.staff_id}));await enter(r.staff_id);render();toast('Signed in as '+staff(r.staff_id).name.replace(/^Chef /,''))}
+  catch(e){S.pin='';TOKEN=null;S.pinMsg=e.code==='NOKEY'?'This link is no longer active.':'No connection. Try again.';S.page='signin';draw()}}
+Object.assign(GACT,{
+  kBack(){S.kShared=null;S.kPin='';S.pin='';draw()},
+  async kWho(d){const pin=S.kPin;S.kShared=null;S.kPin='';S.pick=d.id;S.pin=pin;draw();await liveSignin()}});
 async function enter(id){resetData();await pull(true);const u=staff(id);if(!u.id)throw new Error('gone');S.user=u.id;ME=u.id;S.role=ROLEKEY[u.role];S.pick=null;S.pin='';S.sel=null;S.mod=null;S.edit=false;S.page=navOf()[0][0];if(S.goAfter&&navOf().some(x=>x[0]===S.goAfter))S.page=S.goAfter;S.goAfter=null;
+  if(TOKEN&&!keyFor(CODE)){const c=CODE;rpc('h_session_key',{p_token:TOKEN}).then(k=>{if(typeof k==='string'&&k&&c===CODE){keySave(k,c);if(/[?&]r=/.test(location.search))history.replaceState(null,'','?k='+k)}}).catch(()=>{})}
   if(!SYNCED.has('layout')&&S.role==='owner'&&lsGet('zh-demo')===CODE){MENU.push(...DEMO_MENU.map(m=>({...m,on:true})));lsDel('zh-demo')}}
 async function liveSignin(){const id=S.pick,pin=S.pin;S.pinMsg='Checking…';
   try{const r=await rpc('h_signin',{p_code:CODE,p_staff:id,p_pin:pin});S.pin='';
@@ -1360,10 +1407,11 @@ function boot(){try{appMeta()}catch(_){}const q=new URLSearchParams(location.sea
   {const rc=(q.get('rc')||'').match(/^[A-Za-z0-9_-]{16,48}$/);if(rc)return receiptStart(rc[0])}
   {const jv=(q.get('join')||'').match(/^[A-Za-z0-9_-]{16,48}$/);if(jv)return joinStart(jv[0])}
   {const mc=((q.get('m')||'').match(/[0-9a-f]{24}/)||[])[0];if(mc)return menuStart(mc)}
+  {const kv=(q.get('k')||'').match(/^[0-9a-f]{32}$/);if(kv)return keyStart(kv[0])}
   if(q.has('admin'))return adminStart();
   {const ln=ownerFromLink();if(ln==='recovery'){S.page='ownerReset';return draw()}if(ln||q.has('owner'))return ownerStart()}
   const c=((q.get('r')||'').match(/[0-9a-f]{24}/)||[])[0];
-  if(!c){if(OWN)return ownerStart();S.page='welcome';return draw()}
+  if(!c){if(KEY&&!q.has('owner'))return keyStart(KEY.k);if(OWN)return ownerStart();S.page='welcome';return draw()}
   startLive(c)}
 
 /* ---- Zema Hospitality admin: creates restaurants and looks after their menu, photos, floor plan and details ---- */
@@ -1373,15 +1421,36 @@ GATES.adminLogin=()=>gate(`<div><h2 style="font-size:28px">${S.aSetup?'Admin sig
 <div class="fld"><label class="eyebrow" for="apw">Password</label><input id="apw" type="password" autocomplete="${S.aSetup?'current-password':'new-password'}" maxlength="80"></div>
 ${S.aSetup?'':'<div class="fld"><label class="eyebrow" for="apw2">Repeat the password</label><input id="apw2" type="password" autocomplete="new-password" maxlength="80"></div>'}
 <button class="btn pri big" data-a="aIn">${S.aSetup?'Sign in':'Save password and continue'}</button>`);
-GATES.adminHome=()=>{const l=S.aList||[];return`<div class="signin"><div class="si-card" style="max-width:760px;width:100%;margin:0 0 auto"><div style="display:flex;align-items:center;gap:12px"><div class="brand" style="padding:0;margin-right:auto"><i>Z</i><div><b>Zema Hospitality</b><small>Admin · ${l.length} restaurant${l.length===1?'':'s'}</small></div></div><button class="btn quiet" data-a="reloadApp">Reload</button><button class="btn quiet" data-a="aOut">Sign out</button></div>
-${adminLiveSummary()}${usagePanel()}${adminSummary()}${adsPanel()}${promoPanel()}
-${l.map(r=>`<section class="panel"><header><h2>${esc(r.name)}</h2><span class="dim">since ${new Date(r.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span></header>
-${adminLiveLine(r)}${adminRestAds(r)}${adminBillUI(r)}<p class="muted" style="margin:0 0 14px">Owner ${esc(r.owner||'not set')} · ${r.email?esc(r.email):'no email yet'} · ${r.staff} staff · ${r.dishes} dishes</p>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-aopen="${r.id}">Open and set up</button><button class="btn pri" data-awel="${r.id}">${S.aWel&&S.aWel.rid===r.id?'Hide welcome link':'Send owner welcome link'}</button><button class="btn" data-alink="${r.code}">Copy staff app link</button><button class="btn" data-olink="1">Copy owner app link</button><button class="btn" data-a="aGm" data-c="${r.code}">Copy guest menu link</button><button class="btn" data-a="aQR" data-c="${r.code}" data-n="${esc(r.name)}">Guest menu QR code</button><button class="btn quiet" data-apin="${r.id}">Reset owner PIN</button><button class="btn quiet" data-aemail="${r.id}">${r.email?'Change':'Add'} owner email</button><button class="btn quiet" data-apay="${r.id}">Payment received</button><button class="btn quiet" data-abill="${r.id}">Billing</button><button class="btn quiet" data-adel="${r.id}" style="color:var(--s-bill)">Delete restaurant</button></div>${S.aDel===r.id?`<div class="note" style="margin-top:12px;border-color:var(--s-bill)"><b>Delete ${esc(r.name)} for good?</b> Its menu, photos, floor plan, staff, orders, payments and reports are all removed, and its device link stops working. This cannot be undone.<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><input id="adc" placeholder="Type the restaurant name to confirm" aria-label="Type ${esc(r.name)} to confirm" autocomplete="off" style="flex:1;min-width:200px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);padding:0 12px;font:500 15px var(--body)"><button class="btn" data-a="aDelGo" style="background:var(--s-bill);border-color:var(--s-bill);color:#fff">Delete</button><button class="btn quiet" data-adel="${r.id}">Cancel</button></div></div>`:''}${S.aEmail===r.id?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><input id="aem" type="email" value="${esc(r.email||'')}" placeholder="owner@example.com" aria-label="Owner email for ${esc(r.name)}" style="flex:1;min-width:200px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);padding:0 12px;font:500 15px var(--body)"><button class="btn pri" data-a="aEmailSave">Save email</button></div>`:''}
-${adminWelcomeUI(r)}${S.aPin===r.id?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><input id="apin" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="New 4-digit PIN" aria-label="New PIN for ${esc(r.owner||'the owner')}" style="flex:1;min-width:150px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);padding:0 12px;font:500 15px var(--body)"><button class="btn pri" data-a="aPinSave">Save PIN</button></div>`:''}</section>`).join('')||'<div class="empty">No restaurants yet. Create the first one below.</div>'}
-<section class="panel"><header><h2>Create a restaurant</h2><span class="dim">or a second location</span></header><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px"><div class="fld"><label class="eyebrow" for="an">Restaurant name</label><input id="an" maxlength="80" placeholder="e.g. Zema Kitchen Soho"></div><div class="fld"><label class="eyebrow" for="ao">Owner's name</label><input id="ao" maxlength="60" placeholder="First and last name"></div><div class="fld"><label class="eyebrow" for="ae">Owner's email</label><input id="ae" type="email" maxlength="120" placeholder="For their owner sign-in"></div><div class="fld"><label class="eyebrow" for="ap">Owner's PIN (optional)</label><input id="ap" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="Leave empty: they choose it"></div></div>
-<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin-top:14px"><input type="checkbox" id="ad" style="width:20px;height:20px;margin-top:2px;accent-color:var(--accent)"><span>Start from the sample menu of 31 dishes</span></label>
-<button class="btn pri" data-a="aMake" style="margin-top:14px">${S.busy?'Creating…':'Create restaurant'}</button></section></div></div>`};
+GATES.adminHome=()=>{const l=S.aList||[],tab=S.aTab||'rest',n=l.reduce((a,r)=>a+tCount(r),0),busy=l.reduce((a,r)=>a+(+r.busy||0),0),open=l.filter(r=>+r.online||+r.busy).length,
+  paying=l.filter(r=>r.bill&&r.bill.status!=='free'&&r.bill.status!=='paused'),late=l.filter(r=>r.bill&&r.bill.status==='overdue').length;
+  const T=(k,t)=>`<button class="${tab===k?'on':''}" data-a="aTab" data-k="${k}">${t}</button>`;
+  return`<div class="signin adm"><div class="si-card adm-in">
+<div class="adm-top"><div class="adm-ttl"><i>Z</i><div><b>Zema Hospitality</b><small>Admin</small></div></div><button class="btn quiet" data-a="reloadApp">Reload</button><button class="btn quiet" data-a="aOut">Sign out</button></div>
+<div class="adm-kpis"><div><span>Restaurants</span><b>${l.length}</b></div><div><span>Open now</span><b>${open}</b></div><div><span>Tables busy</span><b>${busy}<small> / ${n}</small></b></div><div><span>Monthly income</span><b>${money(paying.reduce((a,r)=>a+(+r.bill.price||0),0))}</b></div>${late?`<div class="late"><span>Overdue</span><b>${late}</b></div>`:''}</div>
+<div class="seg adm-tabs" role="tablist">${T('rest','Restaurants')}${T('use','Activity')}${T('bill','Billing')}${T('ads','Adverts')}</div>
+${tab==='use'?adminLiveSummary()+usagePanel():tab==='bill'?adminSummary()+l.map(r=>`<section class="panel acard"><div class="ac-h"><b class="ell">${esc(r.name)}</b><span style="display:flex;gap:8px;margin-left:auto"><button class="btn quiet" data-apay="${r.id}">Payment received</button><button class="btn quiet" data-abill="${r.id}">Billing</button></span></div>${adminBillUI(r)}</section>`).join(''):tab==='ads'?adsPanel()+promoPanel():
+`<div class="adm-bar"><h2 style="font-size:22px;margin:0">Restaurants</h2><button class="btn pri" data-a="aNewTog">${S.aNew?'Close':'+ New restaurant'}</button></div>
+${S.aNew?`<section class="panel"><header><h2>New restaurant</h2></header><div class="adm-form"><div class="fld"><label class="eyebrow" for="an">Restaurant name</label><input id="an" maxlength="80" placeholder="e.g. Zema Kitchen"></div><div class="fld"><label class="eyebrow" for="ao">Owner's name</label><input id="ao" maxlength="60" placeholder="First and last name"></div><div class="fld"><label class="eyebrow" for="aph">Owner's WhatsApp number</label><input id="aph" type="tel" inputmode="tel" maxlength="24" placeholder="e.g. 07700 900123"></div><div class="fld"><label class="eyebrow" for="ap">Owner's PIN (4 digits)</label><input id="ap" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="Agree it with the owner"></div></div>
+<label style="display:flex;gap:10px;align-items:center;cursor:pointer;margin-top:14px"><input type="checkbox" id="ad" style="width:20px;height:20px;accent-color:var(--accent)"><span>Start from the sample menu of 31 dishes</span></label>
+<button class="btn pri" data-a="aMake" style="margin-top:14px">${S.busy?'Creating…':'Create restaurant'}</button></section>`:''}
+${l.slice().reverse().map(r=>{const us=useState(r),b=r.bill||{},bs=BST[b.status]||BST.free,more=S.aMore===r.id;return`<section class="panel acard${S.aJust===r.id?' just':''}">
+<div class="ac-h"><span class="ava">${ini(r.name)}</span><div class="grow" style="min-width:0"><b class="ell" style="font-size:17px">${esc(r.name)}</b><span class="dim ell" style="font-size:13px">${esc(r.owner||'No owner')}${r.phone?' · '+esc(r.phone):' · no WhatsApp number'}</span></div><span class="pill ${us[1]}">${us[0]}</span>${b.status&&b.status!=='free'?`<span class="pill ${bs[1]}">${bs[0]}</span>`:''}</div>
+<div class="ac-m">${+r.busy||0} of ${tCount(r)} tables busy · ${+r.online||0} staff online · ${r.dishes} dishes · ${r.staff} staff</div>
+${S.aJust===r.id?'<div class="note">Created. Now send the owner their private link, and tell them their PIN.</div>':''}
+<div class="ac-a"><button class="btn pri" data-a="aWa" data-id="${r.id}">Send link on WhatsApp</button><button class="btn" data-aopen="${r.id}">Open and set up</button><button class="btn quiet" data-a="aMore" data-id="${r.id}" aria-expanded="${more}">${more?'Less':'More'}</button></div>
+${more?`<div class="ac-more"><button class="btn quiet" data-a="aKeyCopy" data-k="${r.key}">Copy private link</button><button class="btn quiet" data-apin="${r.id}">Change owner PIN</button><button class="btn quiet" data-a="aPh" data-id="${r.id}">${r.phone?'Change':'Add'} WhatsApp number</button><button class="btn quiet" data-a="aGm" data-c="${r.code}">Copy guest menu link</button><button class="btn quiet" data-a="aQR" data-c="${r.code}" data-n="${esc(r.name)}">Guest menu QR code</button><button class="btn quiet" data-a="adFor" data-id="${r.id}">Adverts</button><button class="btn quiet" data-a="aKeyNew" data-id="${r.id}">Make a new link</button><button class="btn quiet" data-adel="${r.id}" style="color:var(--s-bill)">Delete</button></div>`:''}
+${S.aPh===r.id?`<div class="ac-f"><input id="aphe" type="tel" inputmode="tel" maxlength="24" value="${esc(r.phone||'')}" placeholder="e.g. 07700 900123" aria-label="WhatsApp number" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);padding:0 12px;font:500 15px var(--body);flex:1;min-width:180px"><button class="btn pri" data-a="aPhSave" data-id="${r.id}">Save number</button></div>`:''}
+${S.aKeyNew===r.id?`<div class="note" style="margin-top:12px">Make a new private link for ${esc(r.name)}? The old link stops working, so send the new one to the team. Phones already signed in stay signed in.<div class="ac-a" style="margin-top:10px"><button class="btn pri" data-a="aKeyNewGo" data-id="${r.id}">Make new link</button><button class="btn quiet" data-a="aKeyNew" data-id="${r.id}">Cancel</button></div></div>`:''}
+${S.aDel===r.id?`<div class="note" style="margin-top:12px;border-color:var(--s-bill)"><b>Delete ${esc(r.name)} for good?</b> Its menu, photos, floor plan, staff, orders, payments and reports are all removed, and its device link stops working. This cannot be undone.<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><input id="adc" placeholder="Type the restaurant name to confirm" aria-label="Type ${esc(r.name)} to confirm" autocomplete="off" style="flex:1;min-width:200px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);padding:0 12px;font:500 15px var(--body)"><button class="btn" data-a="aDelGo" style="background:var(--s-bill);border-color:var(--s-bill);color:#fff">Delete</button><button class="btn quiet" data-adel="${r.id}">Cancel</button></div></div>`:''}${S.aPin===r.id?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><input id="apin" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="New 4-digit owner PIN" aria-label="New PIN for ${esc(r.owner||'the owner')}" style="flex:1;min-width:150px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);padding:0 12px;font:500 15px var(--body)"><button class="btn pri" data-a="aPinSave">Save PIN</button></div>`:''}</section>`}).join('')||'<div class="empty">No restaurants yet. Tap New restaurant.</div>'}`}
+</div></div>`};
+Object.assign(GACT,{
+  aTab(d){S.aTab=d.k;S.aMore=null;draw()},aNewTog(){S.aNew=!S.aNew;draw()},
+  aMore(d){S.aMore=S.aMore===d.id?null:d.id;S.aPh=null;S.aKeyNew=null;S.aPin=null;S.aDel=null;draw()},
+  aPh(d){S.aPh=S.aPh===d.id?null:d.id;draw()},aKeyNew(d){S.aKeyNew=S.aKeyNew===d.id?null:d.id;draw()},
+  aKeyCopy(d){copyText(keyLink(d.k),'Private link')},
+  aWa(d){const r=(S.aList||[]).find(x=>x.id===d.id);if(!r)return;waOpen(r.phone,waMsg(r.owner,r.name,keyLink(r.key)));if(!r.phone)toast('Choose the owner in WhatsApp. Add their number under More to skip this.')},
+  async aPhSave(d){try{await rpc('h_admin_phone',{p_token:ADM,p_rid:d.id,p_phone:$('#aphe').value});S.aPh=null;await admList();draw();toast('WhatsApp number saved')}catch(e){admErr(e)}},
+  async aKeyNewGo(d){try{await rpc('h_admin_newkey',{p_token:ADM,p_rid:d.id});S.aKeyNew=null;await admList();draw();toast('New link made. Send it with Send link on WhatsApp.')}catch(e){admErr(e)}}});
 async function adminStart(){S.page='loading';S.gMsg='Opening admin…';S.gRetry=false;draw();
   try{const st=await rpc('h_admin_state');S.aSetup=st.setup;S.gMsg='';ADM=lsGet('zh-adm');
     if(ADM&&st.setup){try{await admList();S.page='adminHome';return draw()}catch(e){ADM=null;lsDel('zh-adm')}}
@@ -1402,10 +1471,13 @@ Object.assign(GACT,{
       ADM=r.token;lsSet('zh-adm',ADM);S.aSetup=true;S.gMsg='';await admList();S.page='adminHome';draw()}
     catch(e){S.busy=false;toast(e.code==='SHORT'?'Use at least 8 characters':e.code==='DENIED'?'An admin password already exists. Reload and sign in.':errMsg(e))}},
   aOut(){rpc('h_admin_signout',{p_token:ADM}).catch(()=>{});ADM=null;lsDel('zh-adm');S.gMsg='';S.page='adminLogin';draw()},
-  async aMake(){if(S.busy)return;const nm=$('#an').value.trim(),ow=$('#ao').value.trim(),dm=$('#ad').checked;let pn=$('#ap').value.trim();if(!pn){const a=new Uint32Array(1);crypto.getRandomValues(a);pn=String(100000+a[0]%900000)}
-    if(nm.length<2){$('#an').focus();return toast('Add the restaurant name')}if(ow.length<2){$('#ao').focus();return toast("Add the owner's name")}if(!/^\d{4}$|^\d{6}$/.test(pn)){$('#ap').focus();return toast('Leave the PIN empty, or use 4 digits')}
-    S.busy=true;try{const r=await rpc('h_admin_create',{p_token:ADM,p_name:nm,p_owner:ow,p_pin:pn,p_email:($('#ae').value||'').trim()||null});S.busy=false;S.aSeed=dm?r.id:null;await adminOpen(r.id,'settings');toast(nm+' created. When it’s ready, go back to Admin and tap Send owner welcome link.')}
-    catch(e){S.busy=false;admErr(e)}},
+  async aMake(){if(S.busy)return;const nm=$('#an').value.trim(),ow=$('#ao').value.trim(),dm=$('#ad').checked,ph=($('#aph').value||'').trim(),pn=$('#ap').value.trim();
+    if(nm.length<2){$('#an').focus();return toast('Add the restaurant name')}if(ow.length<2){$('#ao').focus();return toast("Add the owner's name")}
+    if(!/^\d{4}$/.test(pn)){$('#ap').focus();return toast('Choose a 4-digit PIN for the owner')}if(/^(\d)\1{3}$|^1234$/.test(pn)){$('#ap').focus();return toast('Choose a PIN that is harder to guess')}
+    S.busy=true;draw();try{const r=await rpc('h_admin_create',{p_token:ADM,p_name:nm,p_owner:ow,p_pin:pn,p_email:null});if(ph)await rpc('h_admin_phone',{p_token:ADM,p_rid:r.id,p_phone:ph});S.busy=false;S.aNew=false;S.aJust=r.id;S.aTab='rest';
+      if(dm){S.aSeed=r.id;await adminOpen(r.id,'menu');return toast(nm+' created with the sample menu. Go back to Admin to send the private link.')}
+      await admList();draw();toast(nm+' created')}
+    catch(e){S.busy=false;draw();admErr(e)}},
   async aPinSave(){const pn=$('#apin').value,r=(S.aList||[]).find(x=>x.id===S.aPin);if(!/^\d{4}$/.test(pn)){$('#apin').focus();return toast('PINs are 4 digits')}if(!r||!r.owner_id)return toast('This restaurant has no owner yet');
     try{const o=await rpc('h_admin_open',{p_token:ADM,p_rid:r.id});await rpc('h_staff_update',{p_token:o.token,p_id:r.owner_id,p_patch:{pin:pn}});rpc('h_signout',{p_token:o.token}).catch(()=>{});S.aPin=null;draw();toast('New PIN saved for '+r.owner)}
     catch(e){admErr(e)}}});
@@ -1436,7 +1508,7 @@ async function ownerStart(){if(!OWN){S.page=LG();return draw()}S.page='loading';
   try{const h=await rpcOwn('h_owner_home');S.oList=h.restaurants;S.gMsg='';if(S.goAfter&&h.restaurants.length===1&&h.restaurants[0].status!=='paused')return ownerOpen(h.restaurants[0].id);S.page='ownerHome';if(!CODE||!LIVE)history.replaceState(null,'','?owner');draw()}
   catch(e){S.gMsg=e.code==='UNCONFIRMED'?'Please confirm your email first: tap the link we sent you.':e.code==='AUTH'?'Please sign in again.':'Could not reach the server. Check the internet connection.';if(e.code==='AUTH'||e.code==='UNCONFIRMED')ownSave(null);S.page=LG();draw()}}
 Object.assign(GACT,{
-  oIn(){S.gMsg='';if(!OWN){S.page=CODE&&LIVE?'ownerLogin':'welcome';return draw()}ownerStart()},oBack(){S.gMsg='';S.page=CODE&&LIVE&&!TOKEN?'signin':'welcome';draw()},oNew(){S.gMsg='';S.page='ownerSignup';draw()},oForgot(){S.gMsg='';S.page='ownerForgot';draw()},
+  oIn(){S.gMsg='';if(!OWN){S.page='ownerLogin';return draw()}ownerStart()},oBack(){S.gMsg='';S.page=CODE&&LIVE&&!TOKEN?'signin':'welcome';draw()},oNew(){S.gMsg='';S.page='ownerSignup';draw()},oForgot(){S.gMsg='';S.page='ownerForgot';draw()},
   async oLogin(){if(S.busy)return;const em=$('#oe').value.trim(),pw=$('#op').value;if(!em||!pw)return toast('Enter your email and password');S.busy=true;draw();
     try{ownKeep(await authCall('token?grant_type=password',{email:em,password:pw}));S.busy=false;S.gMsg='';ownerStart()}catch(e){S.busy=false;S.gMsg=authMsg(e);draw()}},
   async oSignup(){if(S.busy)return;const em=$('#oe').value.trim(),pw=$('#op').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast('Enter a valid email');if(pw.length<8)return toast('Use at least 8 characters');if(pw!==$('#op2').value)return toast('The two passwords do not match');
@@ -1491,8 +1563,8 @@ const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator
 let APPKEY='',BIP=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;installHint()});
 function appMeta(){/* the app's identity comes from the address it was opened with, never from whatever screen is showing */
-  const q=new URLSearchParams(location.search),adm=q.has('admin'),code=((q.get('r')||'').match(/[0-9a-f]{24}/)||[])[0],
-  start=appUrl()+(adm?'?admin':code?'?r='+code:q.has('owner')?'?owner':''),name=adm?'Zema Admin':code&&S.lobbyName?S.lobbyName:'Zema Hospitality',key=start+'|'+name;
+  const q=new URLSearchParams(location.search),adm=q.has('admin'),code=((q.get('r')||'').match(/[0-9a-f]{24}/)||[])[0],kk=((q.get('k')||'').match(/^[0-9a-f]{32}$/)||[])[0],
+  start=appUrl()+(adm?'?admin':kk?'?k='+kk:code?'?r='+code:q.has('owner')?'?owner':''),name=adm?'Zema Admin':(code||kk)&&S.lobbyName?S.lobbyName:'Zema Hospitality',key=start+'|'+name;
   if(key===APPKEY)return;APPKEY=key;const base=appUrl(),ic=adm?'admin-':'';
   const link=(rel,href)=>{let l=document.querySelector(`link[rel="${rel}"]`);if(!l){l=document.createElement('link');l.rel=rel;document.head.appendChild(l)}l.href=href};
   link('apple-touch-icon',base+ic+'apple-touch-icon.png?v=19');
@@ -2016,7 +2088,7 @@ const tCount=r=>r.tables==null?DEFAULT_TABLES.length:+r.tables;
 function adminLiveLine(r){const n=tCount(r),b=+r.busy||0,on=+r.online||0;return`<div class="alive"><span class="pill ${b?'p-occupied':on?'p-available':'p-cleaning'}">${on||b?'Open now':'Quiet'}</span><span><b>${b}</b> of ${n} tables occupied</span><span>${+r.guests||0} guests</span>${+r.held?`<span>${r.held} reserved</span>`:''}<span>${+r.kitchen||0} in the kitchen</span><span>${on} staff online</span></div>`}
 function adminLiveSummary(){const l=S.aList||[];if(!l.length)return'';const n=l.reduce((a,r)=>a+tCount(r),0),b=l.reduce((a,r)=>a+(+r.busy||0),0),g=l.reduce((a,r)=>a+(+r.guests||0),0),open=l.filter(r=>+r.online||+r.busy).length,k=l.reduce((a,r)=>a+(+r.kitchen||0),0);
   return`<section class="panel"><header><h2>Right now</h2><span class="dim">updates every 20 seconds · ${hhmm(S.aAt||now())}</span></header><div class="grid g4" style="gap:0"><div class="kpi"><span class="eyebrow">Tables occupied</span><span class="num">${b}<span class="dim" style="font-size:18px"> / ${n}</span></span><small>${n?Math.round(b/n*100):0}% across all restaurants</small></div><div class="kpi"><span class="eyebrow">Guests seated</span><span class="num">${g}</span></div><div class="kpi"><span class="eyebrow">Restaurants open</span><span class="num">${open}<span class="dim" style="font-size:18px"> / ${l.length}</span></span><small>staff signed in or tables seated</small></div><div class="kpi"><span class="eyebrow">Kitchen tickets</span><span class="num">${k}</span><small>being made now</small></div></div></section>`}
-setInterval(async()=>{if(S.page!=='adminHome'||!ADM||document.hidden||S.busy||S.prOpen||S.adE||S.aPay||S.aBill||S.aDel||S.aEmail||S.aPin||S.aWel)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+setInterval(async()=>{if(S.page!=='adminHome'||!ADM||document.hidden||S.busy||S.prOpen||S.adE||S.aPay||S.aBill||S.aDel||S.aEmail||S.aPin||S.aWel||S.aNew||S.aPh||S.aKeyNew)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   try{S.aList=await rpc('h_admin_list',{p_token:ADM});S.aAt=now();if(S.page==='adminHome')draw()}catch(_){}},20000);
 
 /* ---------- Zema Hospitality admin: the "Powered by" link and the advert ---------- */

@@ -506,6 +506,47 @@ button,.chip,.btn{touch-action:manipulation;-webkit-user-select:none;user-select
 .rform .fld{margin:0}
 .rform input,.rform select{height:48px;min-height:48px;width:100%;box-sizing:border-box;text-align:left}
 @media(max-width:900px){.rform{grid-template-columns:repeat(2,minmax(0,1fr))}.rform .wide{grid-column:1/-1}}
+
+/* business summary */
+.sumpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sumpick button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:44px}
+.sumpick button b{font:600 18px var(--body)}
+.sumpick button span{color:var(--ink2);font-size:14px}
+.sumpick button em{font-style:normal;margin-top:6px;font:500 14px var(--mono);color:var(--ink)}
+.sumpick button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.sumacts{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.sumdoc{background:#FBF8F2;color:#1c1a17;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);max-width:820px}
+.sumdoc header{background:#0E0D0B;color:#F6F1E8;padding:22px 24px 18px;border-bottom:3px solid #B89246}
+.sumdoc .brand{font:600 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:#D3B06A}
+.sumdoc h2{font:600 26px/1.15 var(--body);margin:8px 0 2px;color:#F6F1E8}
+.sumdoc header p{margin:0;color:#DCD3C4}
+.sumdoc .meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:13px;color:#C3B9A8}
+.sumdoc .meta b{color:#E9E1D3;font-weight:600;margin-right:4px}
+.sumdoc .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:20px 24px 4px}
+.sumdoc .kpis>div{border:1px solid #E2DDD4;border-radius:10px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.sumdoc .kpis>div.pf{border-color:#B89246;background:#F7F0E0}
+.sumdoc .kpis>div>span:first-child{font-size:13px;color:#6E6860}
+.sumdoc .kpis b{font:700 20px var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumdoc .kpis b.neg{color:#C0392B}
+.sch{font-size:13px;font-weight:700;color:#6E6860}.sch.up{color:#1E804A}.sch.down{color:#C0392B}.sch.na{font-weight:500}
+.sumdoc .vs{margin:6px 24px 0;font-size:13px;color:#6E6860}
+.sumdoc .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:18px 24px}
+.sumdoc h3{font:700 15px var(--body);margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid #B89246}
+.sumdoc .ln{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ECE7DE;font-size:15px}
+.sumdoc .ln span{color:#6E6860}
+.sumdoc .ln b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.sumdoc .ln b i{font-style:normal;color:#6E6860;font-weight:500}
+.sumdoc .ln.tot{border-bottom:0;border-top:1px solid #1c1a17}.sumdoc .ln.tot span{color:#1c1a17;font-weight:700}
+.sumdoc .notes{margin:0 24px 6px;padding:12px 16px 12px 30px;background:#F3EEE5;border-radius:10px;font-size:14px;color:#4E4943}
+.sumdoc .notes li{margin:3px 0}
+.sumdoc footer{padding:12px 24px 18px;font-size:12px;color:#8A847B}
+@media(max-width:700px){.sumpick{grid-template-columns:minmax(0,1fr)}.sumdoc .kpis{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 16px 4px}.sumdoc .two{grid-template-columns:minmax(0,1fr);padding:16px}.sumdoc header{padding:18px 16px 14px}.sumdoc .vs,.sumdoc .notes{margin-left:16px;margin-right:16px}.sumdoc footer{padding:12px 16px 16px}.sumdoc .kpis b{font-size:18px}}
+.sumdoc .cmp{padding:0 24px 16px}
+.sumdoc .ct>div{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:8px;padding:9px 0;border-bottom:1px solid #ECE7DE;font-size:14px;align-items:baseline}
+.sumdoc .ct>div>*:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumdoc .ct>div>span:first-child{color:#6E6860}
+.sumdoc .ct .hd{font-size:12px;color:#6E6860;font-weight:600}
+@media(max-width:700px){.sumdoc .cmp{padding:0 16px 14px}.sumdoc .ct>div{font-size:13px;gap:6px}}
 </style>
 </head>
 <body>
@@ -627,12 +668,12 @@ function toast(m){S.toast=m;clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toas
 const I={dashboard:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>',floor:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><circle cx="17" cy="6.5" r="3.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/>',
  res:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',menu:'<path d="M5 4h14v17H5zM9 9h6M9 13h6M9 17h3"/>',staff:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-2-4.6"/>',
  reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>',
- till:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9V5h10v4M7 14h4M15 14h2M7 17h10"/>',stock:'<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/>',profit:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',tables:'<path d="M3 9h18M6 9v10M18 9v10M3 9l2-4h14l2 4"/>',bills:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',tx:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',kitchen:'<path d="M6 14a4 4 0 1 1 1.5-7.7 5 5 0 0 1 9 0A4 4 0 1 1 18 14zM6 14v6h12v-6"/>'};
+ till:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9V5h10v4M7 14h4M15 14h2M7 17h10"/>',stock:'<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/>',profit:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',summary:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',tables:'<path d="M3 9h18M6 9v10M18 9v10M3 9l2-4h14l2 4"/>',bills:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',tx:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',kitchen:'<path d="M6 14a4 4 0 1 1 1.5-7.7 5 5 0 0 1 9 0A4 4 0 1 1 18 14zM6 14v6h12v-6"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
-const OWNERNAV=[['dashboard','Dashboard'],['floor','Floor plan'],['res','Reservations'],['menu','Menu'],['stock','Stock'],['staff','Staff'],['tx','Payments'],['reports','Reports'],['profit','Costs & profit'],['settings','Settings']];
-const NAV={admin:[['menu','Menu'],['floor','Floor plan'],['staff','Staff'],['settings','Settings']],owner:OWNERNAV,manager:OWNERNAV.filter(x=>x[0]!=='profit'),cashier:[['bills','Bills'],['floor','Floor plan'],['tx','Payments']],
+const OWNERNAV=[['dashboard','Dashboard'],['floor','Floor plan'],['res','Reservations'],['menu','Menu'],['stock','Stock'],['staff','Staff'],['tx','Payments'],['reports','Reports'],['profit','Costs & profit'],['summary','Business summary'],['settings','Settings']];
+const NAV={admin:[['menu','Menu'],['floor','Floor plan'],['staff','Staff'],['settings','Settings']],owner:OWNERNAV,manager:OWNERNAV.filter(x=>x[0]!=='profit'&&x[0]!=='summary'),cashier:[['bills','Bills'],['floor','Floor plan'],['tx','Payments']],
  waiter:[['dashboard','My shift'],['floor','Floor plan'],['orders','Orders'],['res','Reservations']],kitchen:[['kitchen','Kitchen display']]};
-const TITLE={till:'Till',stock:'Stock',profit:'Costs and profit',bills:'Bills',tx:'Payments',dashboard:{owner:'Dashboard',manager:'Dashboard',waiter:'My shift'},floor:'Floor plan',res:'Reservations',menu:'Menu',staff:'Staff',reports:'Reports',settings:'Settings',orders:'Orders',kitchen:'Kitchen display',order:'New order'};
+const TITLE={till:'Till',stock:'Stock',profit:'Costs and profit',summary:'Business summary',bills:'Bills',tx:'Payments',dashboard:{owner:'Dashboard',manager:'Dashboard',waiter:'My shift'},floor:'Floor plan',res:'Reservations',menu:'Menu',staff:'Staff',reports:'Reports',settings:'Settings',orders:'Orders',kitchen:'Kitchen display',order:'New order'};
 const SOON={};
 
 /* ---------- shell ---------- */
@@ -678,6 +719,7 @@ function page(){
   if(S.page==='till')return greqPanel()+tillPage();
   if(S.page==='stock')return isMgr()?stockPage():'';
   if(S.page==='profit')return profitPage();
+  if(S.page==='summary')return summaryPage();
   return greqPanel()+(S.role==='waiter'?waiterHome():ownerHome());
 }
 
@@ -1750,6 +1792,143 @@ Object.assign(GACT,{
   async pushTest(){if(!PSUB)return;try{const r=await rpc('h_push_test',{p_token:TOKEN,p_endpoint:PSUB.endpoint});toast(r&&r.ready?'Test sent. It should arrive in a few seconds.':'Notifications are not switched on at Zema Hospitality yet.')}catch(e){toast(errMsg(e))}},
   pkTog(d,el){let k=pKinds().filter(x=>x!==d.k);if(el.checked)k.push(d.k);lsSet('zh-pk-'+CODE+'-'+S.role,JSON.stringify(k));if(PSUB&&TOKEN)rpc('h_push_sub',{p_token:TOKEN,p_sub:PSUB.toJSON(),p_url:devUrl(),p_kinds:k}).then(()=>toast('Saved')).catch(netFail)}});
 
+/* ---------- Business summary: a one-page weekly or monthly PDF for the owner ---------- */
+const SUMS={};
+const gbpS=n=>'£'+(Math.round((+n||0)*100)/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const gbp0=n=>'£'+Math.round(+n||0).toLocaleString('en-GB');
+const sumDay=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function sumPeriod(k){/* the dates the report will cover, shown before it is made */
+  const t=new Date();t.setHours(12,0,0,0);
+  if(k==='month'){const a=new Date(t.getFullYear(),t.getMonth()-1,1,12),b=new Date(t.getFullYear(),t.getMonth(),0,12);return{label:a.toLocaleDateString('en-GB',{month:'long',year:'numeric'}),from:a,to:b}}
+  const b=new Date(t);b.setDate(b.getDate()-1);const a=new Date(t);a.setDate(a.getDate()-7);
+  return{label:a.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+b.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),from:a,to:b}}
+/* turn the server's figures into what the report shows; nothing is guessed */
+function sumModel(r){const c=r.cur||{},p=r.prev,k=r.kind;
+  const days=Math.round((new Date(r.to+'T12:00:00')-new Date(r.from+'T12:00:00'))/864e5)+1;
+  const sales=+c.sales||0,cogs=+c.cogs||0,run=+c.expenses||0,exp=cogs+run,profit=+c.profit||0,bills=+c.bills||0;
+  const pct=(a,b)=>b==null||!(Math.abs(b)>0.004)?null:Math.round((a-b)/Math.abs(b)*1000)/10;
+  const ok=p&&(+p.sales||0)>0;
+  const pexp=ok?(+p.cogs||0)+(+p.expenses||0):null;
+  const est=!r.costs_set||(+c.nocost||0)>0||!r.exp_set,notes=[];
+  if(!r.costs_set)notes.push('No dish costs are set yet, so food and drink costs are not included.');
+  else if(+c.nocost>0)notes.push(`${c.nocost} dish${c.nocost==1?'':'es'} sold had no cost set, so food and drink costs may be higher.`);
+  if(!r.exp_set)notes.push('No running costs (rent, wages, bills) are recorded yet.');
+  if(!ok)notes.push(`No sales were recorded in the previous ${k==='month'?'month':'7 days'}, so comparisons show N/A.`);
+  if(!bills)notes.push('No payments were recorded in this period.');
+  return{k,name:r.name,address:r.address||'',title:k==='month'?'Monthly business summary':'Weekly business summary',
+    period:k==='month'?new Date(r.from+'T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'})+' ('+sumDay(r.from)+' – '+sumDay(r.to)+')':sumDay(r.from)+' – '+sumDay(r.to),
+    prevLabel:k==='month'?'previous month':'previous 7 days',
+    generated:new Date(r.generated).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    sales,cogs,run,exp,profit,bills,taken:+c.taken||0,est,notes,
+    profitLabel:est?'Estimated profit':'Profit',
+    avgDay:sales/days,avgOrder:bills?sales/bills:null,best:c.best&&c.best.name?{name:c.best.name,q:+c.best.q}:null,days,
+    prev:ok?{sales:+p.sales,exp:pexp,profit:+p.profit,bills:+p.bills||0,avgOrder:(+p.bills||0)?(+p.sales)/(+p.bills):null}:null,
+    ch:{sales:ok?pct(sales,+p.sales):null,exp:ok?pct(exp,pexp):null,profit:ok&&(+p.profit)>0?pct(profit,+p.profit):null,bills:ok&&(+p.bills)>0?pct(bills,+p.bills):null}}}
+function needSum(k){const c=SUMS[k];if(c&&(c.loading||c.data||c.err))return c;SUMS[k]={loading:true};
+  rpc('h_summary',{p_token:TOKEN,p_kind:k}).then(d=>{SUMS[k]={data:d,m:sumModel(d)};netOk();render()}).catch(e=>{SUMS[k]={err:errMsg(e)};netFail(e);render()});return SUMS[k]}
+const chTxt=(v,good)=>v==null?'<span class="sch na">N/A</span>':`<span class="sch ${v===0?'':(v>0)===good?'up':'down'}">${v>0?'▲':v<0?'▼':'■'} ${Math.abs(v).toLocaleString('en-GB')}%</span>`;
+function summaryPage(){if(S.role!=='owner')return'<div class="empty">Only the owner can see the business summary.</div>';
+  const k=S.sumK||'week',P=sumPeriod(k);
+  const pick=`<p class="muted" style="margin:0 0 14px">A one-page PDF of how your restaurant did, worked out from your recorded payments, dish costs and running costs.</p>
+<div class="sumpick">${[['week','Weekly report','The last 7 full days'],['month','Monthly report','The last calendar month']].map(([a,b,c])=>{const p=sumPeriod(a);return`<button class="${k===a?'on':''}" data-a="sumK" data-r="${a}" aria-pressed="${k===a}"><b>${b}</b><span>${c}</span><em>${esc(p.label)}</em></button>`}).join('')}</div>`;
+  if(!LIVE)return pick+'<section class="panel"><div class="empty">The business summary uses your live sales. Open your restaurant on the live system to make a report.</div></section>';
+  if(!S.sumGo||S.sumGo!==k)return pick+`<div style="margin-top:16px"><button class="btn pri big" data-a="sumGo">Generate ${k==='month'?'monthly':'weekly'} report</button></div>`;
+  const c=needSum(k);
+  if(c.err)return pick+`<section class="panel" style="margin-top:16px"><div class="empty">Couldn’t make the report: ${esc(c.err)}. <button class="btn" data-a="sumRetry">Try again</button></div></section>`;
+  if(!c.m)return pick+'<section class="panel" style="margin-top:16px"><div class="empty">Working out the figures…</div></section>';
+  const m=c.m;
+  return pick+`<div class="sumacts"><button class="btn pri big" data-a="sumPdf">${S.sumBusy?'Making PDF…':'Download PDF'}</button>${navigator.canShare?'<button class="btn big" data-a="sumShare">Share PDF</button>':''}<button class="btn quiet" data-a="sumRetry">Refresh figures</button></div>
+<article class="sumdoc" aria-label="Report preview">
+<header><span class="brand">Zema Hospitality</span><h2>${esc(m.name)}</h2><p>${m.title}</p><div class="meta"><span><b>Period</b> ${esc(m.period)}</span><span><b>Generated</b> ${esc(m.generated)}</span></div></header>
+<div class="kpis">
+<div><span>Total sales</span><b>${gbpS(m.sales)}</b>${chTxt(m.ch.sales,true)}</div>
+<div><span>Total expenses</span><b>${gbpS(m.exp)}</b>${chTxt(m.ch.exp,false)}</div>
+<div class="pf"><span>${m.profitLabel}</span><b class="${m.profit<0?'neg':''}">${m.profit<0?'−':''}${gbpS(Math.abs(m.profit))}</b>${chTxt(m.ch.profit,true)}</div>
+<div><span>Total orders</span><b>${m.bills.toLocaleString('en-GB')}</b><span class="sch na">bills paid</span></div>
+</div>
+<p class="vs">Changes compare with the ${m.prevLabel}.</p>
+<div class="two"><section><h3>Sales overview</h3>
+<div class="ln"><span>Average daily sales</span><b>${gbpS(m.avgDay)}</b></div>
+<div class="ln"><span>Average order value</span><b>${m.avgOrder==null?'N/A':gbpS(m.avgOrder)}</b></div>
+<div class="ln"><span>Best-selling item</span><b>${m.best?esc(m.best.name)+' <i>× '+m.best.q.toLocaleString('en-GB')+'</i>':'N/A'}</b></div>
+${m.taken>m.sales?`<div class="ln"><span>Taken incl. service charge</span><b>${gbpS(m.taken)}</b></div>`:''}</section>
+<section><h3>How profit is worked out</h3>
+<div class="ln"><span>Sales</span><b>${gbpS(m.sales)}</b></div>
+<div class="ln"><span>− Food &amp; drink cost</span><b>${gbpS(m.cogs)}</b></div>
+<div class="ln"><span>− Running costs</span><b>${gbpS(m.run)}</b></div>
+<div class="ln tot"><span>= ${m.profitLabel}</span><b>${m.profit<0?'−':''}${gbpS(Math.abs(m.profit))}</b></div></section></div>
+${m.prev?`<section class="cmp"><h3>Compared with the ${m.prevLabel}</h3><div class="ct"><div class="hd"><span></span><span>${m.k==='month'?'This month':'This week'}</span><span>Previous</span><span>Change</span></div>${[['Total sales',gbpS(m.sales),gbpS(m.prev.sales),m.ch.sales,true],['Total expenses',gbpS(m.exp),gbpS(m.prev.exp),m.ch.exp,false],[m.profitLabel,(m.profit<0?'−':'')+gbpS(Math.abs(m.profit)),(m.prev.profit<0?'−':'')+gbpS(Math.abs(m.prev.profit)),m.ch.profit,true],['Orders',m.bills.toLocaleString('en-GB'),m.prev.bills.toLocaleString('en-GB'),m.ch.bills,true]].map(([a,b,c,v,g])=>`<div><span>${a}</span><b>${b}</b><span>${c}</span>${chTxt(v,g)}</div>`).join('')}</div></section>`:''}
+${m.notes.length?`<ul class="notes">${m.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+<footer>Figures come from the payments, dish costs and running costs recorded in Zema Hospitality. Sales exclude service charge. Powered by Zema Production.</footer>
+</article>`}
+/* the PDF itself: drawn as real text, one A4 page */
+let JSPDF=null;
+function loadJsPDF(){if(JSPDF)return Promise.resolve(JSPDF);return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>{JSPDF=window.jspdf&&window.jspdf.jsPDF;JSPDF?ok(JSPDF):no(new Error('PDF'))};s.onerror=()=>no(new Error('PDF'));document.head.appendChild(s)})}
+async function sumMakePdf(m){const J=await loadJsPDF(),d=new J({unit:'mm',format:'a4'}),W=210,X=18,CW=W-2*X;
+  const GOLD=[184,146,70],INK=[24,22,20],MUT=[110,104,96],LINE=[226,221,212],GREEN=[30,128,74],RED=[192,57,43],PAPER=[250,248,244];
+  const txt=(s,x,y,o)=>d.text(String(s),x,y,o||{});const font=(w,sz,c)=>{d.setFont('helvetica',w);d.setFontSize(sz);d.setTextColor(...(c||INK))};
+  const clean=s=>String(s).replace(/ · /g,', ').replace(/[^\x20-\x7E£–—×−]/g,'').replace(/−/g,'-').replace(/–|—/g,'-');
+  const fit=(s,max,tail='')=>{s=clean(s);tail=clean(tail);if(d.getTextWidth(s+tail)<=max)return s+tail;while(d.getTextWidth(s+'...'+tail)>max&&s.length>3)s=s.slice(0,-1);return s.trim()+'...'+tail};
+  const money=n=>gbpS(n).replace('£','£');
+  // header band
+  d.setFillColor(14,13,11);d.rect(0,0,W,52,'F');d.setFillColor(...GOLD);d.rect(0,52,W,1.2,'F');
+  font('bold',8.5,GOLD);txt('ZEMA HOSPITALITY',X,15,{charSpace:1.2});
+  font('bold',22,[250,246,238]);txt(fit(m.name,CW),X,28);
+  font('normal',12,[220,212,198]);txt(m.title,X,37);
+  font('normal',9,[190,182,168]);txt('Period: '+clean(m.period),X,45);txt('Generated: '+clean(m.generated),W-X,45,{align:'right'});
+  if(m.address){font('normal',9,[190,182,168]);txt(fit(m.address,90),W-X,15,{align:'right'})}
+  // key figures
+  let y=64;const bw=(CW-9)/4,kp=[['Total sales',money(m.sales),m.ch.sales,true],['Total expenses',money(m.exp),m.ch.exp,false],[m.profitLabel,(m.profit<0?'-':'')+money(Math.abs(m.profit)),m.ch.profit,true],['Total orders',m.bills.toLocaleString('en-GB'),'bills','']];
+  kp.forEach(([l,v,ch,good],i)=>{const x=X+i*(bw+3);
+    d.setFillColor(...(i===2?[247,240,224]:PAPER));d.setDrawColor(...(i===2?GOLD:LINE));d.setLineWidth(i===2?0.5:0.3);d.roundedRect(x,y,bw,30,2.5,2.5,'FD');
+    font('normal',8.5,MUT);txt(fit(l,bw-8),x+4,y+7);
+    font('bold',v.length>11?12.5:15,i===2&&m.profit<0?RED:INK);txt(fit(v,bw-8),x+4,y+17);
+    if(ch==='bills'){font('normal',8,MUT);txt('bills paid',x+4,y+25)}
+    else if(ch==null){font('normal',8,MUT);txt('N/A',x+4,y+25)}
+    else{const up=ch>0,col=ch===0?MUT:(up===good?GREEN:RED);d.setFillColor(...col);
+      if(ch!==0){const tx=x+5.5,ty=y+23.6;up?d.triangle(tx-1.8,ty+1.2,tx+1.8,ty+1.2,tx,ty-1.6,'F'):d.triangle(tx-1.8,ty-1.4,tx+1.8,ty-1.4,tx,ty+1.4,'F')}
+      font('bold',8.5,col);txt((ch===0?'No change':Math.abs(ch).toLocaleString('en-GB')+'%'),x+(ch===0?4:9),y+25)}});
+  y+=36;font('normal',8.5,MUT);txt('Changes compare with the '+m.prevLabel+'.',X,y);
+  // two columns
+  y+=12;const cw=(CW-10)/2;
+  const section=(x,title,rows)=>{let yy=y;font('bold',11,INK);txt(title,x,yy);yy+=3;d.setDrawColor(...GOLD);d.setLineWidth(0.6);d.line(x,yy,x+cw,yy);yy+=8;
+    rows.forEach(([a,b,tot])=>{if(tot){d.setDrawColor(...INK);d.setLineWidth(0.3);d.line(x,yy-5,x+cw,yy-5)}
+      font(tot?'bold':'normal',10,tot?INK:MUT);txt(clean(a),x,yy);font('bold',10,INK);txt(Array.isArray(b)?fit(b[0],cw-34,b[1]):fit(b,cw-34),x+cw,yy,{align:'right'});
+      if(!tot){d.setDrawColor(...LINE);d.setLineWidth(0.2);d.line(x,yy+3,x+cw,yy+3)}yy+=9});return yy};
+  const sRows=[['Average daily sales',money(m.avgDay)],['Average order value',m.avgOrder==null?'N/A':money(m.avgOrder)],['Best-selling item',m.best?[m.best.name,' x '+m.best.q.toLocaleString('en-GB')]:'N/A']];
+  if(m.taken>m.sales)sRows.push(['Taken incl. service charge',money(m.taken)]);
+  const y1=section(X,'Sales overview',sRows);
+  const y2=section(X+cw+10,'How profit is worked out',[['Sales',money(m.sales)],['- Food & drink cost',money(m.cogs)],['- Running costs',money(m.run)],['= '+m.profitLabel,(m.profit<0?'-':'')+money(Math.abs(m.profit)),1]]);
+  y=Math.max(y1,y2)+6;
+  // profit bar: where each pound of sales went
+  if(m.sales>0){font('bold',11,INK);txt('Where each £1 of sales went',X,y);y+=5;const segs=[['Food & drink',m.cogs,[214,190,140]],['Running costs',m.run,[150,140,126]],[m.profit>=0?m.profitLabel:'Loss',Math.max(0,m.profit),GOLD]];
+    const tot=Math.max(m.sales,m.cogs+m.run);let bx=X;segs.forEach(([l,v,col])=>{const w=CW*Math.max(0,v)/tot;if(w<=0)return;d.setFillColor(...col);d.rect(bx,y,w,8,'F');bx+=w});
+    y+=13;let lx=X;segs.forEach(([l,v,col])=>{const p=Math.round(Math.max(0,v)/m.sales*100);d.setFillColor(...col);d.rect(lx,y-2.6,3,3,'F');font('normal',9,MUT);const s=clean(l)+' '+p+'p';txt(s,lx+5,y);lx+=d.getTextWidth(s)+14});y+=8}
+  // this period against the one before
+  if(m.prev){y+=6;font('bold',11,INK);txt('Compared with the '+m.prevLabel,X,y);y+=3;d.setDrawColor(...GOLD);d.setLineWidth(0.6);d.line(X,y,W-X,y);y+=7;
+    const cx=[X,X+78,X+118,W-X];font('bold',8.5,MUT);txt('',cx[0],y);txt(m.k==='month'?'This month':'This week',cx[1]+30,y,{align:'right'});txt('Previous',cx[2]+30,y,{align:'right'});txt('Change',cx[3],y,{align:'right'});y+=6;
+    const sg=v=>v==null?'N/A':(v>0?'+':v<0?'-':'')+Math.abs(v).toLocaleString('en-GB')+'%';
+    [['Total sales',money(m.sales),money(m.prev.sales),m.ch.sales,true],['Total expenses',money(m.exp),money(m.prev.exp),m.ch.exp,false],[m.profitLabel,(m.profit<0?'-':'')+money(Math.abs(m.profit)),(m.prev.profit<0?'-':'')+money(Math.abs(m.prev.profit)),m.ch.profit,true],['Orders (bills paid)',m.bills.toLocaleString('en-GB'),m.prev.bills.toLocaleString('en-GB'),m.ch.bills,true]].forEach(([a,b,c,v,good])=>{
+      font('normal',9.5,MUT);txt(a,cx[0],y);font('bold',9.5,INK);txt(b,cx[1]+30,y,{align:'right'});font('normal',9.5,MUT);txt(c,cx[2]+30,y,{align:'right'});
+      font('bold',9.5,v==null||v===0?MUT:((v>0)===good?GREEN:RED));txt(sg(v),cx[3],y,{align:'right'});d.setDrawColor(...LINE);d.setLineWidth(0.2);d.line(X,y+3,W-X,y+3);y+=8.5});}
+  // notes
+  if(m.notes.length){y+=4;font('bold',10,INK);txt('Notes',X,y);y+=6;font('normal',9,MUT);m.notes.forEach(n=>{const ls=d.splitTextToSize(clean(n),CW-4);d.setFillColor(...GOLD);d.circle(X+1,y-1.2,0.8,'F');txt(ls,X+4,y);y+=ls.length*4.6+1.5})}
+  // footer
+  d.setDrawColor(...LINE);d.setLineWidth(0.3);d.line(X,280,W-X,280);font('normal',7.5,MUT);
+  txt('Figures come from the payments, dish costs and running costs recorded in Zema Hospitality. Sales exclude service charge.',X,285);
+  font('bold',7.5,GOLD);txt('Powered by Zema Production',W-X,290,{align:'right'});font('normal',7.5,MUT);txt('hospitality.zemaproduction.com',X,290);
+  return d}
+const sumFile=m=>('Zema-'+(m.k==='month'?'monthly':'weekly')+'-summary-'+m.name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+(SUMS[m.k].data.from)+'.pdf');
+Object.assign(GACT,{
+  sumK(d){S.sumK=d.r;render()},
+  sumGo(){S.sumGo=S.sumK||'week';render()},
+  sumRetry(){delete SUMS[S.sumK||'week'];render()},
+  async sumPdf(){const c=SUMS[S.sumK||'week'];if(!c||!c.m||S.sumBusy)return;S.sumBusy=true;render();
+    try{const d=await sumMakePdf(c.m);d.save(sumFile(c.m));toast('PDF downloaded')}catch(e){toast('Couldn’t make the PDF. Check the internet and try again.')}S.sumBusy=false;render()},
+  async sumShare(){const c=SUMS[S.sumK||'week'];if(!c||!c.m)return;
+    try{const d=await sumMakePdf(c.m),f=new File([d.output('blob')],sumFile(c.m),{type:'application/pdf'});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:c.m.title+' · '+c.m.name});else{d.save(sumFile(c.m))}}
+    catch(e){if(e&&e.name!=='AbortError')toast('Couldn’t share the PDF')}}});
 /* ---------- owner welcome link: tap the link, choose a PIN, you're in ---------- */
 const pinIn=(id,lab)=>`<div class="fld"><label class="eyebrow" for="${id}">${lab}</label><input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" style="font-size:24px;letter-spacing:.5em;text-align:center"></div>`;
 GATES.join=()=>{const j=S.jn||{};
@@ -1994,8 +2173,8 @@ ${st.map(([r,s])=>`<div class="urow" role="row"><b class="ell">${esc(r.name)}</b
    ===================================================================== */
 const isCafe=()=>S.set&&S.set.btype==='cafe';
 function navOf(role){role=role||S.role;if(!isCafe())return NAV[role];
-  const own=[['dashboard','Dashboard'],['till','Till'],['menu','Menu'],['stock','Stock'],['staff','Staff'],['tx','Payments'],['reports','Reports'],['profit','Costs & profit'],['settings','Settings']];
-  return{owner:own,manager:own.filter(x=>x[0]!=='profit'),waiter:[['till','Till'],['tx','Payments']],cashier:[['till','Till'],['tx','Payments']],kitchen:NAV.kitchen,admin:[['menu','Menu'],['staff','Staff'],['settings','Settings']]}[role]||NAV[role]}
+  const own=[['dashboard','Dashboard'],['till','Till'],['menu','Menu'],['stock','Stock'],['staff','Staff'],['tx','Payments'],['reports','Reports'],['profit','Costs & profit'],['summary','Business summary'],['settings','Settings']];
+  return{owner:own,manager:own.filter(x=>x[0]!=='profit'&&x[0]!=='summary'),waiter:[['till','Till'],['tx','Payments']],cashier:[['till','Till'],['tx','Payments']],kitchen:NAV.kitchen,admin:[['menu','Menu'],['staff','Staff'],['settings','Settings']]}[role]||NAV[role]}
 const isTab=id=>typeof id==='string'&&id.startsWith('tab-');
 const openTabs=()=>Object.entries(S.live).filter(([k,v])=>isTab(k)&&v&&v.status==='tab').map(([k,v])=>({id:k,...v})).sort((a,b)=>(a.opened||0)-(b.opened||0));
 const placeName=id=>id==='counter'?'Counter':isTab(id)?(S.live[id]&&S.live[id].name?'Tab · '+S.live[id].name:'Tab'):(tb(id)?tb(id).name:id);
